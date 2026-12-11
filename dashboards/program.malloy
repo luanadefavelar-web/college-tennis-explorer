@@ -1,0 +1,22 @@
+##! experimental.givens
+import '../tennis.malloy'
+
+# artifact { title="Program profile" }
+query: profile is players -> {
+  where: program_label ~ $PROGRAM_LABEL
+  group_by: program_id, program_label, university, team_gender, city, state, roster_url, team_website
+  aggregate: player_count, non_us_hometown_count, non_us_hometown_share, senior_count, fifth_or_grad_count
+}
+
+query: roster is players -> {
+  where: program_label ~ $PROGRAM_LABEL
+  group_by: player_id, program_label, player_name, class_year, hometown_raw, hometown_country, source_url
+  order_by: player_name
+}
+
+query: countries is players -> {
+  where: program_label ~ $PROGRAM_LABEL
+  group_by: hometown_country
+  aggregate: player_count
+  order_by: player_count desc, hometown_country
+}

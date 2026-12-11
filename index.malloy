@@ -1,0 +1,3 @@
+##" College tennis program and roster explorer for the 2026–27 Pac-12.
+import { programs, players } from 'tennis.malloy'
+export { programs, players }

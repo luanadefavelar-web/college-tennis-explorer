@@ -1,0 +1,21 @@
+##! experimental.givens
+import '../tennis.malloy'
+
+# artifact { title="Explore Pac-12 programs" }
+query: summary is players -> {
+  where: team_gender ~ $TEAM_GENDER, state ~ $STATE
+  aggregate: program_count, university_count, player_count, non_us_hometown_count
+}
+
+query: programs_list is players -> {
+  where: team_gender ~ $TEAM_GENDER, state ~ $STATE
+  group_by: program_id, program_label, university, team_gender, city, state, roster_url, team_website
+  aggregate: player_count, non_us_hometown_count, non_us_hometown_share, senior_count, fifth_or_grad_count
+  order_by: university, team_gender
+}
+
+query: classes is players -> {
+  where: team_gender ~ $TEAM_GENDER, state ~ $STATE
+  group_by: class_year
+  aggregate: player_count
+}

@@ -1,0 +1,12 @@
+{
+  "name": "college-tennis-explorer",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "lint": "malloyyo lint",
+    "dev": "malloyyo dashboard dev",
+    "build": "malloyyo dashboard bundle --out docs --title \"College Tennis Explorer\" --no-serve"
+  },
+  "dependencies": {"@malloydata/malloyyo": "0.2.87"}
+}

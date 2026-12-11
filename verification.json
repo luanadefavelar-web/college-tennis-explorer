@@ -1,0 +1,642 @@
+[
+  {
+    "name": "All teams",
+    "ok": true,
+    "sql": "SELECT \n   count(distinct base.\"program_id\") as \"program_count\",\n   count(distinct (program_0.\"university\")) as \"university_count\",\n   COUNT(1) as \"player_count\",\n   COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END) as \"non_us_hometown_count\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE (true)\nAND (true)",
+    "rows": [
+      {
+        "program_count": 12,
+        "university_count": 8,
+        "player_count": 103,
+        "non_us_hometown_count": 67
+      }
+    ],
+    "row_count": 1,
+    "rows_returned": 1,
+    "compile_time_ms": 8,
+    "total_time_ms": 17,
+    "problems": [],
+    "columns": [
+      {
+        "name": "program_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "university_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_count",
+        "type": "number",
+        "subtype": "integer"
+      }
+    ]
+  },
+  {
+    "name": "Women only",
+    "ok": true,
+    "sql": "SELECT \n   count(distinct base.\"program_id\") as \"program_count\",\n   count(distinct (program_0.\"university\")) as \"university_count\",\n   COUNT(1) as \"player_count\",\n   COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END) as \"non_us_hometown_count\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE ((program_0.\"team_gender\") = 'Women')\nAND (true)",
+    "rows": [
+      {
+        "program_count": 8,
+        "university_count": 8,
+        "player_count": 67,
+        "non_us_hometown_count": 44
+      }
+    ],
+    "row_count": 1,
+    "rows_returned": 1,
+    "compile_time_ms": 3,
+    "total_time_ms": 8,
+    "problems": [],
+    "columns": [
+      {
+        "name": "program_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "university_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_count",
+        "type": "number",
+        "subtype": "integer"
+      }
+    ]
+  },
+  {
+    "name": "Washington women",
+    "ok": true,
+    "sql": "SELECT \n   count(distinct base.\"program_id\") as \"program_count\",\n   count(distinct (program_0.\"university\")) as \"university_count\",\n   COUNT(1) as \"player_count\",\n   COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END) as \"non_us_hometown_count\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE ((program_0.\"team_gender\") = 'Women')\nAND ((program_0.\"state\") = 'Washington')",
+    "rows": [
+      {
+        "program_count": 2,
+        "university_count": 2,
+        "player_count": 18,
+        "non_us_hometown_count": 10
+      }
+    ],
+    "row_count": 1,
+    "rows_returned": 1,
+    "compile_time_ms": 2,
+    "total_time_ms": 6,
+    "problems": [],
+    "columns": [
+      {
+        "name": "program_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "university_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_count",
+        "type": "number",
+        "subtype": "integer"
+      }
+    ]
+  },
+  {
+    "name": "Program list",
+    "ok": true,
+    "sql": "SELECT \n   base.\"program_id\" as \"program_id\",\n   CONCAT(program_0.\"university\",' — ',program_0.\"team_gender\") as \"program_label\",\n   program_0.\"university\" as \"university\",\n   program_0.\"team_gender\" as \"team_gender\",\n   program_0.\"city\" as \"city\",\n   program_0.\"state\" as \"state\",\n   program_0.\"roster_url\" as \"roster_url\",\n   program_0.\"team_website\" as \"team_website\",\n   COUNT(1) as \"player_count\",\n   COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END) as \"non_us_hometown_count\",\n   (COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END))*1.0/(NULLIF((COUNT(1)),0)) as \"non_us_hometown_share\",\n   COUNT(CASE WHEN (base.\"class_year\"='Senior') or (base.\"class_year\"='Redshirt Senior') THEN 1 END) as \"senior_count\",\n   COUNT(CASE WHEN (base.\"class_year\"='Fifth year') or (base.\"class_year\"='Graduate Student') THEN 1 END) as \"fifth_or_grad_count\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE (true)\nAND (true)\nGROUP BY 1,2,3,4,5,6,7,8\nORDER BY 3 ASC NULLS LAST,4 ASC NULLS LAST",
+    "rows": [
+      {
+        "program_id": "boise_state_m",
+        "program_label": "Boise State University — Men",
+        "university": "Boise State University",
+        "team_gender": "Men",
+        "city": "Boise",
+        "state": "Idaho",
+        "roster_url": "https://broncosports.com/sports/mens-tennis/roster",
+        "team_website": "https://broncosports.com/sports/mens-tennis",
+        "player_count": 9,
+        "non_us_hometown_count": 6,
+        "non_us_hometown_share": 0.6666666666666666,
+        "senior_count": 3,
+        "fifth_or_grad_count": 1
+      },
+      {
+        "program_id": "boise_state_w",
+        "program_label": "Boise State University — Women",
+        "university": "Boise State University",
+        "team_gender": "Women",
+        "city": "Boise",
+        "state": "Idaho",
+        "roster_url": "https://broncosports.com/sports/womens-tennis/roster",
+        "team_website": "https://broncosports.com/sports/womens-tennis",
+        "player_count": 9,
+        "non_us_hometown_count": 7,
+        "non_us_hometown_share": 0.7777777777777778,
+        "senior_count": 3,
+        "fifth_or_grad_count": 1
+      },
+      {
+        "program_id": "colorado_state_w",
+        "program_label": "Colorado State University — Women",
+        "university": "Colorado State University",
+        "team_gender": "Women",
+        "city": "Fort Collins",
+        "state": "Colorado",
+        "roster_url": "https://csurams.com/sports/womens-tennis/roster",
+        "team_website": "https://csurams.com/sports/womens-tennis",
+        "player_count": 8,
+        "non_us_hometown_count": 3,
+        "non_us_hometown_share": 0.375,
+        "senior_count": 3,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "fresno_state_w",
+        "program_label": "Fresno State — Women",
+        "university": "Fresno State",
+        "team_gender": "Women",
+        "city": "Fresno",
+        "state": "California",
+        "roster_url": "https://gobulldogs.com/sports/womens-tennis/roster",
+        "team_website": "https://gobulldogs.com/sports/womens-tennis",
+        "player_count": 7,
+        "non_us_hometown_count": 5,
+        "non_us_hometown_share": 0.7142857142857143,
+        "senior_count": 2,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "gonzaga_m",
+        "program_label": "Gonzaga University — Men",
+        "university": "Gonzaga University",
+        "team_gender": "Men",
+        "city": "Spokane",
+        "state": "Washington",
+        "roster_url": "https://gozags.com/sports/mens-tennis/roster",
+        "team_website": "https://gozags.com/sports/mens-tennis",
+        "player_count": 9,
+        "non_us_hometown_count": 6,
+        "non_us_hometown_share": 0.6666666666666666,
+        "senior_count": 1,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "gonzaga_w",
+        "program_label": "Gonzaga University — Women",
+        "university": "Gonzaga University",
+        "team_gender": "Women",
+        "city": "Spokane",
+        "state": "Washington",
+        "roster_url": "https://gozags.com/sports/womens-tennis/roster",
+        "team_website": "https://gozags.com/sports/womens-tennis",
+        "player_count": 11,
+        "non_us_hometown_count": 5,
+        "non_us_hometown_share": 0.45454545454545453,
+        "senior_count": 5,
+        "fifth_or_grad_count": 2
+      },
+      {
+        "program_id": "san_diego_state_m",
+        "program_label": "San Diego State University — Men",
+        "university": "San Diego State University",
+        "team_gender": "Men",
+        "city": "San Diego",
+        "state": "California",
+        "roster_url": "https://goaztecs.com/sports/mens-tennis/roster",
+        "team_website": "https://goaztecs.com/sports/mens-tennis",
+        "player_count": 9,
+        "non_us_hometown_count": 6,
+        "non_us_hometown_share": 0.6666666666666666,
+        "senior_count": 2,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "san_diego_state_w",
+        "program_label": "San Diego State University — Women",
+        "university": "San Diego State University",
+        "team_gender": "Women",
+        "city": "San Diego",
+        "state": "California",
+        "roster_url": "https://goaztecs.com/sports/womens-tennis/roster",
+        "team_website": "https://goaztecs.com/sports/womens-tennis",
+        "player_count": 8,
+        "non_us_hometown_count": 5,
+        "non_us_hometown_share": 0.625,
+        "senior_count": 3,
+        "fifth_or_grad_count": 1
+      },
+      {
+        "program_id": "texas_state_w",
+        "program_label": "Texas State University — Women",
+        "university": "Texas State University",
+        "team_gender": "Women",
+        "city": "San Marcos",
+        "state": "Texas",
+        "roster_url": "https://txst.com/sports/womens-tennis/roster",
+        "team_website": "https://txst.com/sports/womens-tennis",
+        "player_count": 9,
+        "non_us_hometown_count": 7,
+        "non_us_hometown_share": 0.7777777777777778,
+        "senior_count": 1,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "utah_state_m",
+        "program_label": "Utah State University — Men",
+        "university": "Utah State University",
+        "team_gender": "Men",
+        "city": "Logan",
+        "state": "Utah",
+        "roster_url": "https://utahstateaggies.com/sports/mens-tennis/roster",
+        "team_website": "https://utahstateaggies.com/sports/mens-tennis",
+        "player_count": 9,
+        "non_us_hometown_count": 5,
+        "non_us_hometown_share": 0.5555555555555556,
+        "senior_count": 0,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "utah_state_w",
+        "program_label": "Utah State University — Women",
+        "university": "Utah State University",
+        "team_gender": "Women",
+        "city": "Logan",
+        "state": "Utah",
+        "roster_url": "https://utahstateaggies.com/sports/womens-tennis/roster",
+        "team_website": "https://utahstateaggies.com/sports/womens-tennis",
+        "player_count": 8,
+        "non_us_hometown_count": 7,
+        "non_us_hometown_share": 0.875,
+        "senior_count": 2,
+        "fifth_or_grad_count": 0
+      },
+      {
+        "program_id": "washington_state_w",
+        "program_label": "Washington State University — Women",
+        "university": "Washington State University",
+        "team_gender": "Women",
+        "city": "Pullman",
+        "state": "Washington",
+        "roster_url": "https://wsucougars.com/sports/womens-tennis/roster",
+        "team_website": "https://wsucougars.com/sports/womens-tennis",
+        "player_count": 7,
+        "non_us_hometown_count": 5,
+        "non_us_hometown_share": 0.7142857142857143,
+        "senior_count": 2,
+        "fifth_or_grad_count": 0
+      }
+    ],
+    "row_count": 12,
+    "rows_returned": 12,
+    "compile_time_ms": 18,
+    "total_time_ms": 32,
+    "problems": [],
+    "columns": [
+      {
+        "name": "program_id",
+        "type": "string"
+      },
+      {
+        "name": "program_label",
+        "type": "string"
+      },
+      {
+        "name": "university",
+        "type": "string"
+      },
+      {
+        "name": "team_gender",
+        "type": "string"
+      },
+      {
+        "name": "city",
+        "type": "string"
+      },
+      {
+        "name": "state",
+        "type": "string"
+      },
+      {
+        "name": "roster_url",
+        "type": "string"
+      },
+      {
+        "name": "team_website",
+        "type": "string"
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_share",
+        "type": "number",
+        "subtype": "decimal",
+        "format": "percent"
+      },
+      {
+        "name": "senior_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "fifth_or_grad_count",
+        "type": "number",
+        "subtype": "integer"
+      }
+    ]
+  },
+  {
+    "name": "Gonzaga women roster",
+    "ok": true,
+    "sql": "SELECT \n   base.\"player_id\" as \"player_id\",\n   CONCAT(program_0.\"university\",' — ',program_0.\"team_gender\") as \"program_label\",\n   base.\"player_name\" as \"player_name\",\n   base.\"class_year\" as \"class_year\",\n   base.\"hometown_raw\" as \"hometown_raw\",\n   base.\"hometown_country\" as \"hometown_country\",\n   base.\"source_url\" as \"source_url\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE (CONCAT(program_0.\"university\",' — ',program_0.\"team_gender\")) = 'Gonzaga University — Women'\nGROUP BY 1,2,3,4,5,6,7\nORDER BY 3 ASC NULLS LAST",
+    "rows": [
+      {
+        "player_id": "gonzaga_w_001",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Aisulu Zholbolat",
+        "class_year": "Junior",
+        "hometown_raw": "Aktobe, Kazakhstan",
+        "hometown_country": "Kazakhstan",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_002",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Angelina Hug",
+        "class_year": "Senior",
+        "hometown_raw": "Murten, Switzerland",
+        "hometown_country": "Switzerland",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_003",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Elizabeth Tindera",
+        "class_year": "Fifth year",
+        "hometown_raw": "Fort Wayne, IN",
+        "hometown_country": "United States",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_004",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Ella Nielsen",
+        "class_year": "Senior",
+        "hometown_raw": "Port Moody, B.C.",
+        "hometown_country": "Canada",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_005",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Emily Robertson",
+        "class_year": "Senior",
+        "hometown_raw": "Redondo Beach, CA",
+        "hometown_country": "United States",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_006",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Karla Brown",
+        "class_year": "Sophomore",
+        "hometown_raw": "Plano, TX",
+        "hometown_country": "United States",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_007",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Kelsey Phillips",
+        "class_year": "Senior",
+        "hometown_raw": "Excelsior, MN",
+        "hometown_country": "United States",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_008",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Luana De Freitas Avelar",
+        "class_year": "Fifth year",
+        "hometown_raw": "Patos de Minas, Brazil",
+        "hometown_country": "Brazil",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_009",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Madeleine MacNeille",
+        "class_year": "Senior",
+        "hometown_raw": "Delray Beach, FL",
+        "hometown_country": "United States",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_010",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Sia Cariov",
+        "class_year": "Sophomore",
+        "hometown_raw": "Delray Beach, FL",
+        "hometown_country": "United States",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      },
+      {
+        "player_id": "gonzaga_w_011",
+        "program_label": "Gonzaga University — Women",
+        "player_name": "Sveva Zerpelloni",
+        "class_year": "Sophomore",
+        "hometown_raw": "Verona, Italy",
+        "hometown_country": "Italy",
+        "source_url": "https://gozags.com/sports/womens-tennis/roster"
+      }
+    ],
+    "row_count": 11,
+    "rows_returned": 11,
+    "compile_time_ms": 2,
+    "total_time_ms": 8,
+    "problems": [],
+    "columns": [
+      {
+        "name": "player_id",
+        "type": "string"
+      },
+      {
+        "name": "program_label",
+        "type": "string"
+      },
+      {
+        "name": "player_name",
+        "type": "string"
+      },
+      {
+        "name": "class_year",
+        "type": "string"
+      },
+      {
+        "name": "hometown_raw",
+        "type": "string"
+      },
+      {
+        "name": "hometown_country",
+        "type": "string"
+      },
+      {
+        "name": "source_url",
+        "type": "string"
+      }
+    ]
+  },
+  {
+    "name": "Gonzaga women profile",
+    "ok": true,
+    "sql": "SELECT \n   base.\"program_id\" as \"program_id\",\n   CONCAT(program_0.\"university\",' — ',program_0.\"team_gender\") as \"program_label\",\n   program_0.\"university\" as \"university\",\n   program_0.\"team_gender\" as \"team_gender\",\n   program_0.\"city\" as \"city\",\n   program_0.\"state\" as \"state\",\n   program_0.\"roster_url\" as \"roster_url\",\n   program_0.\"team_website\" as \"team_website\",\n   COUNT(1) as \"player_count\",\n   COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END) as \"non_us_hometown_count\",\n   (COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END))*1.0/(NULLIF((COUNT(1)),0)) as \"non_us_hometown_share\",\n   COUNT(CASE WHEN (base.\"class_year\"='Senior') or (base.\"class_year\"='Redshirt Senior') THEN 1 END) as \"senior_count\",\n   COUNT(CASE WHEN (base.\"class_year\"='Fifth year') or (base.\"class_year\"='Graduate Student') THEN 1 END) as \"fifth_or_grad_count\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE (CONCAT(program_0.\"university\",' — ',program_0.\"team_gender\")) = 'Gonzaga University — Women'\nGROUP BY 1,2,3,4,5,6,7,8\nORDER BY 9 desc NULLS LAST",
+    "rows": [
+      {
+        "program_id": "gonzaga_w",
+        "program_label": "Gonzaga University — Women",
+        "university": "Gonzaga University",
+        "team_gender": "Women",
+        "city": "Spokane",
+        "state": "Washington",
+        "roster_url": "https://gozags.com/sports/womens-tennis/roster",
+        "team_website": "https://gozags.com/sports/womens-tennis",
+        "player_count": 11,
+        "non_us_hometown_count": 5,
+        "non_us_hometown_share": 0.45454545454545453,
+        "senior_count": 5,
+        "fifth_or_grad_count": 2
+      }
+    ],
+    "row_count": 1,
+    "rows_returned": 1,
+    "compile_time_ms": 1,
+    "total_time_ms": 7,
+    "problems": [],
+    "columns": [
+      {
+        "name": "program_id",
+        "type": "string"
+      },
+      {
+        "name": "program_label",
+        "type": "string"
+      },
+      {
+        "name": "university",
+        "type": "string"
+      },
+      {
+        "name": "team_gender",
+        "type": "string"
+      },
+      {
+        "name": "city",
+        "type": "string"
+      },
+      {
+        "name": "state",
+        "type": "string"
+      },
+      {
+        "name": "roster_url",
+        "type": "string"
+      },
+      {
+        "name": "team_website",
+        "type": "string"
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_share",
+        "type": "number",
+        "subtype": "decimal",
+        "format": "percent"
+      },
+      {
+        "name": "senior_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "fifth_or_grad_count",
+        "type": "number",
+        "subtype": "integer"
+      }
+    ]
+  },
+  {
+    "name": "Empty selection",
+    "ok": true,
+    "sql": "SELECT \n   count(distinct base.\"program_id\") as \"program_count\",\n   count(distinct (program_0.\"university\")) as \"university_count\",\n   COUNT(1) as \"player_count\",\n   COUNT(CASE WHEN (COALESCE(base.\"hometown_country\"!='United States',true))\n  AND (base.\"hometown_country\" IS NOT NULL) THEN 1 END) as \"non_us_hometown_count\"\nFROM 'docs/players.parquet' as base\n LEFT JOIN 'docs/programs.parquet' AS program_0\n  ON base.\"program_id\"=program_0.\"program_id\"\nWHERE (true)\nAND ((program_0.\"state\") = 'Alaska')",
+    "rows": [
+      {
+        "program_count": 0,
+        "university_count": 0,
+        "player_count": 0,
+        "non_us_hometown_count": 0
+      }
+    ],
+    "row_count": 1,
+    "rows_returned": 1,
+    "compile_time_ms": 1,
+    "total_time_ms": 3,
+    "problems": [],
+    "columns": [
+      {
+        "name": "program_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "university_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "player_count",
+        "type": "number",
+        "subtype": "integer"
+      },
+      {
+        "name": "non_us_hometown_count",
+        "type": "number",
+        "subtype": "integer"
+      }
+    ]
+  }
+]

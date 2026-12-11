@@ -1,0 +1,50 @@
+##! experimental.givens
+##! experimental.access_modifiers
+##" Pac-12 tennis, 2026–27. Official roster snapshot collected December 10, 2026.
+
+given:
+  # label="Team" control=select suggest { query=team_options dimension=team_gender }
+  TEAM_GENDER :: filter<string> is f''
+  # label="State" control=select suggest { query=state_options dimension=state }
+  STATE :: filter<string> is f''
+  # label="Program" control=select suggest { query=program_options dimension=program_label }
+  PROGRAM_LABEL :: filter<string> is f''
+
+#" One row per university team and season. program_id is unique in this snapshot.
+source: programs is duckdb.table('docs/programs.parquet') extend {
+  primary_key: program_id
+}
+
+#" One row per college player listed on an official team roster. Coaches, staff and the WSU Team IMPACT participant are excluded.
+#(agent) Hometown country is derived from the listed hometown. Do not call it citizenship, nationality or visa status.
+#(agent) Class year is a roster label. Do not infer remaining eligibility, graduation, scholarships or recruiting vacancies.
+source: players is duckdb.table('docs/players.parquet') extend {
+  primary_key: player_id
+  join_one: program is programs on program_id = program.program_id
+  dimension:
+    university is program.university
+    team_gender is program.team_gender
+    state is program.state
+    city is program.city
+    roster_url is program.roster_url
+    team_website is program.team_website
+    # drill { to=program given=PROGRAM_LABEL }
+    program_label is concat(program.university, ' — ', program.team_gender)
+  #" College players included in the selected roster snapshot.
+  measure: player_count is count()
+  #" Distinct team IDs, counting a university's men's and women's teams separately.
+  measure: program_count is count(program_id)
+  #" Distinct universities in the selected rows.
+  measure: university_count is count(university)
+  #" Players whose listed hometown maps to a known country outside the United States.
+  measure: non_us_hometown_count is count() { where: hometown_country != 'United States', hometown_country is not null }
+  # percent
+  measure: non_us_hometown_share is non_us_hometown_count / nullif(player_count, 0)
+  #" Senior and redshirt senior roster labels. This does not identify recruiting openings.
+  measure: senior_count is count() { where: class_year = 'Senior' or class_year = 'Redshirt Senior' }
+  measure: fifth_or_grad_count is count() { where: class_year = 'Fifth year' or class_year = 'Graduate Student' }
+}
+
+query: team_options is players -> { group_by: team_gender }
+query: state_options is players -> { group_by: state order_by: state }
+query: program_options is players -> { group_by: program_label order_by: program_label }
