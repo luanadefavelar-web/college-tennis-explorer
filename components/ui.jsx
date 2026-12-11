@@ -1,5 +1,5 @@
 import React from 'react';
-export const profileHref = label => 'program.html?' + new URLSearchParams({PROGRAM_LABEL:label});
+export const profileHref = label => 'program.html?' + new URLSearchParams({'$PROGRAM_LABEL':label});
 export const num = value => Number(value || 0);
 export const pct = value => value == null ? '—' : `${Math.round(Number(value)*100)}%`;
 export function Theme(){return <style>{`
